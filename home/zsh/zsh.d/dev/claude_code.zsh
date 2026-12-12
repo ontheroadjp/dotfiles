@@ -25,6 +25,10 @@ claude() {
     # goslack
     tmux select-pane -T "claude"
     bash ~/.claude/hooks/tmux-agent-status.sh ✅ 2>/dev/null;
+    if [[ -n ${TMUX_PANE:-} ]]; then
+        # A window rename failure should not prevent the agent from starting.
+        tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
+    fi
     command claude "$@"
 }
 
