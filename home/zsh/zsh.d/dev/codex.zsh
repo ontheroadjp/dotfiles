@@ -25,15 +25,24 @@ codex() {
     # goslack
     tmux select-pane -T "codex"
     bash ~/.claude/hooks/tmux-agent-status.sh ✅ 2>/dev/null
-    if [[ -n ${TMUX_PANE:-} ]]; then
+    local agent_tracked=0 agent_status=0 window_id running_agents
+    if [[ -n ${TMUX_PANE:-} ]] &&
+        tmux set-option -pF -t "$TMUX_PANE" @ai_codex '#{e|+|:#{?@ai_codex,#{@ai_codex},0},1}'; then
+        agent_tracked=1
         # A window rename failure should not prevent the agent from starting.
         tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
     fi
-    local agent_status=0
+
     command codex --sandbox danger-full-access --ask-for-approval on-request "$@" || agent_status=$?
-    if [[ -n ${TMUX_PANE:-} ]]; then
-        # Preserve the agent's exit status if the window can no longer be renamed.
-        tmux rename-window -t "$TMUX_PANE" -- zsh || true
+
+    if (( agent_tracked )) &&
+        tmux set-option -pF -t "$TMUX_PANE" @ai_codex '#{e|-|:#{@ai_codex},1}' &&
+        window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
+        running_agents=$(ai_tmux_window_agents "$window_id") &&
+        [[ -z $running_agents ]]; then
+        # Recheck in tmux before renaming in case another agent just started.
+        tmux if-shell -F -t "$TMUX_PANE" "$_ai_tmux_window_agents_format" \
+            '' "rename-window -t $TMUX_PANE -- zsh" || true
     fi
     return "$agent_status"
 }

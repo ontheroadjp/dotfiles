@@ -125,5 +125,29 @@ gemini() {
     # ' EXIT
 
     # Normal gemini CLI execution
-    command agy --mode=accept-edits "$@"
+    agy --mode=accept-edits "$@"
+}
+
+agy() {
+    emulate -L zsh
+    local agent_tracked=0 agent_status=0 window_id running_agents
+    if [[ -n ${TMUX_PANE:-} ]] &&
+        tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|+|:#{?@ai_agy,#{@ai_agy},0},1}'; then
+        agent_tracked=1
+        # A window rename failure should not prevent the agent from starting.
+        tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
+    fi
+
+    command agy "$@" || agent_status=$?
+
+    if (( agent_tracked )) &&
+        tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|-|:#{@ai_agy},1}' &&
+        window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
+        running_agents=$(ai_tmux_window_agents "$window_id") &&
+        [[ -z $running_agents ]]; then
+        # Recheck in tmux before renaming in case another agent just started.
+        tmux if-shell -F -t "$TMUX_PANE" "$_ai_tmux_window_agents_format" \
+            '' "rename-window -t $TMUX_PANE -- zsh" || true
+    fi
+    return "$agent_status"
 }
