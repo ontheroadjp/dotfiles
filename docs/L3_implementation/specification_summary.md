@@ -6,7 +6,7 @@
 
 Core behavior under `home/zsh/zsh.d/core/` includes navigation, Git, Docker, fuzzy finding, AI CLI wrappers, and OS-specific settings. The fzf history widget supports current-process and shared-history searches, with a terminal-specific binding needed for Ctrl+Shift+h. Most modules are deferred (`home/zsh/.zshrc:53-76`). Node activation uses mise (`home/zsh/zsh.d/dev/node.zsh:32-33`).
 
-The Claude, Codex, and Antigravity wrappers name the launch window after the working directory. They keep per-agent counts in tmux pane options and restore the window name to `zsh` after the last tracked agent exits. `ai_tmux_window_agents` reports the agents running in the target window. The wrappers release their counts on terminal interruption and preserve the agent exit status. Window hooks also check the remaining agents when a pane moves, closes, or its program exits.
+The Claude, Codex, and Antigravity wrappers name the launch window after the working directory. They keep per-agent counts in tmux pane options and restore the launch window name to `zsh` after the last tracked agent exits normally or via Ctrl-C. `ai_tmux_window_agents` reports the agents running in the target window. The wrappers release their counts on terminal interruption and preserve the agent exit status.
 
 ## Vim And tmux
 

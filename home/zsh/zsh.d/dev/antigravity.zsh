@@ -131,20 +131,11 @@ gemini() {
 agy() {
     emulate -L zsh
     setopt local_traps
-    local agent_tracked=0 agent_status=0 window_id running_agents reset_window pane_exit_hook
+    local agent_tracked=0 agent_status=0 window_id running_agents
     if [[ -n ${TMUX_PANE:-} ]] &&
         window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
         tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|+|:#{?@ai_agy,#{@ai_agy},0},1}'; then
         agent_tracked=1
-        reset_window="set-option -wu -t $window_id @ai_window_named ; rename-window -t $window_id -- zsh"
-        pane_exit_hook="if-shell -F -t $window_id '$_ai_tmux_window_idle_format' '$reset_window'"
-        # Use indexed hooks to preserve other window-local handlers.
-        tmux set-option -w -t "$window_id" @ai_window_named 1 \; \
-            set-hook -w -t "$window_id" 'after-kill-pane[76]' "$pane_exit_hook" \; \
-            set-hook -w -t "$window_id" 'pane-exited[76]' "$pane_exit_hook" \; \
-            set-hook -p -t "$TMUX_PANE" 'pane-died[76]' \
-                "set-option -pqu @ai_claude ; set-option -pqu @ai_codex ; set-option -pqu @ai_agy ; $pane_exit_hook" \; \
-            set-hook -w -t "$window_id" 'window-layout-changed[76]' "$pane_exit_hook" || true
         # A window rename failure should not prevent the agent from starting.
         local window_name="${${PWD:t}:-/}"
         # An empty tmux format keeps a final semicolon from becoming a command separator.
@@ -158,12 +149,11 @@ agy() {
     } always {
         if (( agent_tracked )) &&
             tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|-|:#{@ai_agy},1}' &&
-            window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
             running_agents=$(ai_tmux_window_agents "$window_id") &&
             [[ -z $running_agents ]]; then
             # Recheck in tmux before renaming in case another agent just started.
-            reset_window="set-option -wu -t $window_id @ai_window_named ; rename-window -t $window_id -- zsh"
-            tmux if-shell -F -t "$window_id" "$_ai_tmux_window_idle_format" "$reset_window" || true
+            tmux if-shell -F -t "$window_id" "$_ai_tmux_window_agents_format" \
+                '' "rename-window -t $window_id -- zsh" || true
         fi
     }
     return "$agent_status"
