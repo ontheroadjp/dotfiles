@@ -36,7 +36,9 @@ claude() {
         tmux set-option -w -t "$window_id" @ai_window_named 1 \; \
             set-hook -w -t "$window_id" 'after-kill-pane[76]' "$pane_exit_hook" \; \
             set-hook -w -t "$window_id" 'pane-exited[76]' "$pane_exit_hook" \; \
-            set-hook -w -t "$window_id" 'pane-died[76]' "$pane_exit_hook" || true
+            set-hook -p -t "$TMUX_PANE" 'pane-died[76]' \
+                "set-option -pqu @ai_claude ; set-option -pqu @ai_codex ; set-option -pqu @ai_agy ; $pane_exit_hook" \; \
+            set-hook -w -t "$window_id" 'window-layout-changed[76]' "$pane_exit_hook" || true
         # A window rename failure should not prevent the agent from starting.
         local window_name="${${PWD:t}:-/}"
         # An empty tmux format keeps a final semicolon from becoming a command separator.
@@ -50,9 +52,11 @@ claude() {
     } always {
         if (( agent_tracked )) &&
             tmux set-option -pF -t "$TMUX_PANE" @ai_claude '#{e|-|:#{@ai_claude},1}' &&
+            window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
             running_agents=$(ai_tmux_window_agents "$window_id") &&
             [[ -z $running_agents ]]; then
             # Recheck in tmux before renaming in case another agent just started.
+            reset_window="set-option -wu -t $window_id @ai_window_named ; rename-window -t $window_id -- zsh"
             tmux if-shell -F -t "$window_id" "$_ai_tmux_window_idle_format" "$reset_window" || true
         fi
     }
