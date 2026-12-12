@@ -132,20 +132,21 @@ agy() {
     emulate -L zsh
     setopt local_traps
     local agent_tracked=0 agent_status=0 window_id running_agents
-    if [[ -n ${TMUX_PANE:-} ]] &&
-        window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
-        tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|+|:#{?@ai_agy,#{@ai_agy},0},1}'; then
-        agent_tracked=1
-        # A window rename failure should not prevent the agent from starting.
-        local window_name="${${PWD:t}:-/}"
-        # An empty tmux format keeps a final semicolon from becoming a command separator.
-        tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
-    fi
-
     # Keep the conventional SIGINT status while the always block cleans up.
     trap 'agent_status=130' INT
     {
-        command agy "$@" || agent_status=$?
+        if [[ -n ${TMUX_PANE:-} ]] &&
+            window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
+            tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|+|:#{?@ai_agy,#{@ai_agy},0},1}'; then
+            agent_tracked=1
+            # A window rename failure should not prevent the agent from starting.
+            local window_name="${${PWD:t}:-/}"
+            # An empty tmux format keeps a final semicolon from becoming a command separator.
+            tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
+        fi
+        if (( agent_status == 0 )); then
+            command agy "$@" || agent_status=$?
+        fi
     } always {
         if (( agent_tracked )) &&
             tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|-|:#{@ai_agy},1}' &&
