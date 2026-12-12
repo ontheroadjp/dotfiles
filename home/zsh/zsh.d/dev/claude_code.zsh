@@ -29,6 +29,12 @@ claude() {
         # A window rename failure should not prevent the agent from starting.
         tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
     fi
-    command claude "$@"
+    local agent_status=0
+    command claude "$@" || agent_status=$?
+    if [[ -n ${TMUX_PANE:-} ]]; then
+        # Preserve the agent's exit status if the window can no longer be renamed.
+        tmux rename-window -t "$TMUX_PANE" -- zsh || true
+    fi
+    return "$agent_status"
 }
 
