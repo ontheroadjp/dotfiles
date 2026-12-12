@@ -144,7 +144,8 @@ agy() {
             set-hook -w -t "$window_id" 'pane-exited[76]' "$pane_exit_hook" \; \
             set-hook -w -t "$window_id" 'pane-died[76]' "$pane_exit_hook" || true
         # A window rename failure should not prevent the agent from starting.
-        tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
+        local window_name="${${PWD:t}:-/}"
+        tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}" || true
     fi
 
     # Keep the conventional SIGINT status while the always block cleans up.
