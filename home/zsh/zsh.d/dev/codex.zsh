@@ -39,7 +39,8 @@ codex() {
             set-hook -w -t "$window_id" 'pane-died[76]' "$pane_exit_hook" || true
         # A window rename failure should not prevent the agent from starting.
         local window_name="${${PWD:t}:-/}"
-        tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}" || true
+        # An empty tmux format keeps a final semicolon from becoming a command separator.
+        tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
     fi
 
     # Keep the conventional SIGINT status while the always block cleans up.
