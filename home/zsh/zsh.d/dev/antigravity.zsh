@@ -130,6 +130,7 @@ gemini() {
 
 agy() {
     emulate -L zsh
+    setopt local_traps
     local agent_tracked=0 agent_status=0 window_id running_agents
     if [[ -n ${TMUX_PANE:-} ]] &&
         tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|+|:#{?@ai_agy,#{@ai_agy},0},1}'; then
@@ -138,16 +139,20 @@ agy() {
         tmux rename-window -t "$TMUX_PANE" -- "${${PWD:t}:-/}" || true
     fi
 
-    command agy "$@" || agent_status=$?
-
-    if (( agent_tracked )) &&
-        tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|-|:#{@ai_agy},1}' &&
-        window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
-        running_agents=$(ai_tmux_window_agents "$window_id") &&
-        [[ -z $running_agents ]]; then
-        # Recheck in tmux before renaming in case another agent just started.
-        tmux if-shell -F -t "$TMUX_PANE" "$_ai_tmux_window_agents_format" \
-            '' "rename-window -t $TMUX_PANE -- zsh" || true
-    fi
+    # Keep the conventional SIGINT status while the always block cleans up.
+    trap 'agent_status=130' INT
+    {
+        command agy "$@" || agent_status=$?
+    } always {
+        if (( agent_tracked )) &&
+            tmux set-option -pF -t "$TMUX_PANE" @ai_agy '#{e|-|:#{@ai_agy},1}' &&
+            window_id=$(tmux display-message -p -t "$TMUX_PANE" '#{window_id}') &&
+            running_agents=$(ai_tmux_window_agents "$window_id") &&
+            [[ -z $running_agents ]]; then
+            # Recheck in tmux before renaming in case another agent just started.
+            tmux if-shell -F -t "$TMUX_PANE" "$_ai_tmux_window_agents_format" \
+                '' "rename-window -t $TMUX_PANE -- zsh" || true
+        fi
+    }
     return "$agent_status"
 }
