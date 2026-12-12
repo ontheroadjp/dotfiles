@@ -10,7 +10,7 @@ codex() {
             if [[ -n $pane_id ]]; then
                 num=$(goslack list | awk -v pid="$pane_id" 'NR>1 && $4==pid {print $1; exit}')
                 if [[ -n $num ]]; then
-                    goslack rm "$num" --notify "codex が終了したためマッピングを解除しました。"
+                    goslack rm "$num" --notify "Mapping has been removed because codex has exited."
                 fi
             fi
         fi
