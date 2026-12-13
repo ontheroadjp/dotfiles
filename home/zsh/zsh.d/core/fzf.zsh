@@ -36,12 +36,12 @@ function ,() {
     "Directory: "*)  selected="${selected#Directory: }" ;;
   esac
 
-  if (( $+commands[wl-copy] )); then
-    print -rn -- "$selected" | wl-copy
-  elif (( $+commands[xclip] )); then
-    print -rn -- "$selected" | xclip -selection clipboard
+  if (( $+commands[xclip] )); then
+    print -rn -- "$selected" | xclip -selection clipboard -in
   elif (( $+commands[pbcopy] )); then
     print -rn -- "$selected" | pbcopy
+  elif (( $+commands[wl-copy] )); then
+    print -rn -- "$selected" | wl-copy
   else
     print -u2 "Clipboard command not found"
     return 1

@@ -73,12 +73,12 @@ function _clipcopy() {
             pbcopy
             ;;
         linux*)
-            if command -v wl-copy >/dev/null 2>&1; then
-                wl-copy
-            elif command -v xclip >/dev/null 2>&1; then
-                xclip -selection clipboard
+            if command -v xclip >/dev/null 2>&1; then
+                xclip -selection clipboard -in
             elif command -v xsel >/dev/null 2>&1; then
                 xsel --clipboard --input
+            elif command -v wl-copy >/dev/null 2>&1; then
+                wl-copy
             else
                 echo "clipboard command not found" >&2
                 return 1

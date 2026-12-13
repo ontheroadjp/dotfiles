@@ -19,6 +19,8 @@ alias terminal='gnome-terminal --working-directory="$PWD"'
 # clipboard
 alias pbcopy='wl-copy'
 alias pbpaste='wl-paste'
+alias pbcopy='xclip -selection clipboard -in'
+alias pbpaste='xclip -selection clipboard -out'
 alias pc=pbcopy
 
 # clipboard (gpaste)
