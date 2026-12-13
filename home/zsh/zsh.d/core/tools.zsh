@@ -18,10 +18,20 @@ alias kbrm="$(ghq root)/github.com/ontheroadjp/core-toolkit-for-shell/backup/bac
 alias qm="quick-memo"
 
 # deeple-translate
-alias ja="python3 /home/diego/repo/github.com/ontheroadjp/shell-tools/tools/utilities/deepl-translater/deepl-translater.py -o ja"
-alias en="python3 /home/diego/repo/github.com/ontheroadjp/shell-tools/tools/utilities/deepl-translater/deepl-translater.py -o en"
-alias ko="python3 /home/diego/repo/github.com/ontheroadjp/shell-tools/tools/utilities/deepl-translater/deepl-translater.py -o ko"
-alias zh="python3 /home/diego/repo/github.com/ontheroadjp/shell-tools/tools/utilities/deepl-translater/deepl-translater.py -o zh"
+_deepl_translate() {
+  local lang=$1; shift
+  local script=$(ghq root)/github.com/ontheroadjp/shell-tools/tools/utilities/deepl-translater/deepl-translater.py
+  if [ $# -gt 0 ]; then
+    printf '%s\n' "$*" | python3 "$script" -o "$lang"
+  else
+    python3 "$script" -o "$lang"
+  fi
+}
+ja() { _deepl_translate ja "$@"; }
+en() { _deepl_translate en "$@"; }
+ko() { _deepl_translate ko "$@"; }
+zh() { _deepl_translate zh "$@"; }
+
 
 
 # calc
