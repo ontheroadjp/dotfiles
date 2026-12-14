@@ -54,9 +54,9 @@ zdefer_source ${ZSH_HOME}/zsh.d/dev/docker.zsh
 zdefer_source ${ZSH_HOME}/zsh.d/dev/peco.zsh
 zdefer_source ${ZSH_HOME}/zsh.d/dev/ai.zsh
 zdefer_source ${ZSH_HOME}/zsh.d/dev/dev.zsh
-zdefer_source ${ZSH_HOME}/zsh.d/dev/antigravity.zsh
-zdefer_source ${ZSH_HOME}/zsh.d/dev/codex.zsh
 zdefer_source ${ZSH_HOME}/zsh.d/dev/claude_code.zsh
+zdefer_source ${ZSH_HOME}/zsh.d/dev/codex.zsh
+zdefer_source ${ZSH_HOME}/zsh.d/dev/agy.zsh
 zdefer_source ${ZSH_HOME}/zsh.d/dev/ollama.zsh
 
 # zdefer_source ${ZSH_HOME}/zsh.d/dev/go.zsh
@@ -101,4 +101,4 @@ bindkey -M viins -r '^['
 
 
 # Added by Antigravity CLI installer
-#export PATH="/home/diego/.local/bin:$PATH"
+#export PATH="${HOME}/.local/bin:$PATH"
