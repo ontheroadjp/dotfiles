@@ -1,5 +1,5 @@
 
-agy() {
+_agy() {
     emulate -L zsh
     setopt local_traps
     local agent_tracked=0 agent_status=0 window_id running_agents
@@ -20,7 +20,7 @@ agy() {
             tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
         fi
         if (( agent_status == 0 )); then
-            command agy --mode auto "$@" || agent_status=$?
+            command agy --mode=auto "$@" || agent_status=$?
         fi
     } always {
         if [[ -n ${TMUX_PANE:-} ]]; then
