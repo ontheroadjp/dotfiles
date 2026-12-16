@@ -1,5 +1,5 @@
 
-_agy() {
+agy() {
     emulate -L zsh
     setopt local_traps
     local agent_tracked=0 agent_status=0 window_id running_agents
