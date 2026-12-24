@@ -20,7 +20,7 @@ agy() {
             tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
         fi
         if (( agent_status == 0 )); then
-            command agy --mode=auto "$@" || agent_status=$?
+            command agy --mode=auto --dangerously-skip-permissions "$@" || agent_status=$?
         fi
     } always {
         if [[ -n ${TMUX_PANE:-} ]]; then
