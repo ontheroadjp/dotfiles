@@ -276,10 +276,10 @@ vimrg () {
 
 
 # display dir/file path
-.f() { _fzf_powered_shell_fd file echo . }
-.d() { _fzf_powered_shell_fd file echo d }
-.w() { _fzf_powered_shell_fd file echo w }
-.r() { _fzf_powered_shell_fd file echo r }
+ff.() { _fzf_powered_shell_fd file echo . }
+dd.() { _fzf_powered_shell_fd file echo d }
+ww.() { _fzf_powered_shell_fd file echo w }
+rr.() { _fzf_powered_shell_fd file echo r }
 
 # mkdir
 mkdirf() { _fzf_powered_shell_fd dir mkdir . "$@" }
