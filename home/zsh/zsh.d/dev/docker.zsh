@@ -22,7 +22,7 @@ function dockerhub-build() {
 [ -e $(ghq root)/github.com/ontheroadjp/docker-dd ] && {
     source $(ghq root)/github.com/ontheroadjp/docker-dd/docker-dd-common.fnc
     source $(ghq root)/github.com/ontheroadjp/docker-dd/docker-dd-network.fnc
-    source $(ghq root)/github.com/ontheroadjp/docker-dd/docker-dd-volue.fnc
+    source $(ghq root)/github.com/ontheroadjp/docker-dd/docker-dd-volume.fnc
     source $(ghq root)/github.com/ontheroadjp/docker-dd/docker-dd-inspect.fnc
 }
 
