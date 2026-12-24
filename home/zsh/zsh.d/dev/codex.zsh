@@ -39,7 +39,8 @@ codex() {
             tmux rename-window -t "$TMUX_PANE" -- "${window_name//\#/##}#{?0,,}" || true
         fi
         if (( agent_status == 0 )); then
-            command codex --no-daemon --sandbox danger-full-access --ask-for-approval on-request "$@" || agent_status=$?
+            # command codex --no-daemon --sandbox danger-full-access --ask-for-approval on-request "$@" || agent_status=$?
+            command codex --no-daemon --sandbox workspace-write --ask-for-approval on-request -c 'approvals_reviewer="auto_review"' "$@" || agent_status=$?
         fi
     } always {
         if (( agent_tracked )) &&
